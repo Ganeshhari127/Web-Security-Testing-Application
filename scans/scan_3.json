@@ -1,0 +1,38 @@
+{
+  "scan_id": 3,
+  "target_url": "https://chennaiangadi.com/",
+  "started_at": "2026-04-25T10:43:36.524349",
+  "tools": {
+    "nmap": {
+      "status": "completed",
+      "output": "Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-04-25 16:13 IST\nNote: Host seems down. If it is really up, but blocking our ping probes, try -Pn\nNmap done: 1 IP address (0 hosts up) scanned in 2.76 seconds",
+      "error": "",
+      "timed_out": false
+    },
+    "gobuster": {
+      "status": "completed",
+      "output": "",
+      "error": "Error: error on running gobuster: unable to connect to https://chennaiangadi.com/: Get \"https://chennaiangadi.com/\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)",
+      "timed_out": false
+    },
+    "owasp_zap": {
+      "status": "completed",
+      "output": "HTTP 200 https://chennaiangadi.com/\n\nResponse Headers:\n  Connection: close\n  set-cookie: PHPSESSID=7g8m6vrmoqq9qpr8g76itjmra3; path=/; secure\n  Expires: Thu, 19 Nov 1981 08:52:00 GMT\n  Cache-Control: no-store, no-cache, must-revalidate, post-check=0, pre-check=0\n  Pragma: no-cache\n  Content-Type: text/html; charset=UTF-8\n  Transfer-Encoding: chunked\n  Date: Sat, 25 Apr 2026 05:13:54 GMT\n  Server: LiteSpeed\n  X-DNS-Prefetch-Control: on\n  Link: <https://cdnjs.cloudflare.com>; rel=preconnect; crossorigin\n  alt-svc: h3=\":443\"; ma=2592000\n\nSecurity Header Analysis:\n  [MISSING]  Strict-Transport-Security  (HSTS)\n  [MISSING]  Content-Security-Policy  (CSP)\n  [MISSING]  X-Frame-Options  (Clickjacking protection)\n  [MISSING]  X-Content-Type-Options  (MIME sniffing protection)\n  [MISSING]  X-XSS-Protection  (XSS filter)\n  [MISSING]  Referrer-Policy  (Referrer policy)\n  [MISSING]  Permissions-Policy  (Permissions policy)\n\nWARNING: 7 security header(s) missing: Strict-Transport-Security, Content-Security-Policy, X-Frame-Options, X-Content-Type-Options, X-XSS-Protection, Referrer-Policy, Permissions-Policy",
+      "error": "",
+      "timed_out": false
+    },
+    "whatweb": {
+      "status": "completed",
+      "output": "https://chennaiangadi.com/ [403 Forbidden] Country[UNITED STATES][US], HTML5, HTTPServer[LiteSpeed], IP[184.154.173.94], LiteSpeed, PoweredBy[LiteSpeed], Title[403 Forbidden][Title element contains newline(s)!], UncommonHeaders[x-dns-prefetch-control,link,alt-svc]",
+      "error": "",
+      "timed_out": false
+    },
+    "nikto": {
+      "status": "timeout",
+      "output": "- Nikto v2.5.0\n---------------------------------------------------------------------------\n+ Multiple IPs found: 184.154.173.94, 64:ff9b::b89a:ad5e\n+ Target IP:          184.154.173.94\n+ Target Hostname:    chennaiangadi.com\n+ Target Port:        443\n---------------------------------------------------------------------------\n+ SSL Info:        Subject:  /CN=*.chennaiangadi.com\n                   Ciphers:  TLS_AES_256_GCM_SHA384\n                   Issuer:   /C=US/O=Let's Encrypt/CN=R12\n+ Start Time:         2026-04-25 16:13:52 (GMT5.5)\n---------------------------------------------------------------------------\n+ Server: LiteSpeed\n+ /: Cookie PHPSESSID created without the httponly flag. See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies\n+ /: The anti-clickjacking X-Frame-Options header is not present. See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/X-Frame-Options\n+ /: Drupal Link header found with value: ARRAY(0x558713f2b5e0). See: https://www.drupal.org/\n+ /: The site uses TLS and the Strict-Transport-Security HTTP header is not defined. See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Strict-Transport-Security\n+ /: An alt-svc header was found which is advertising HTTP/3. The endpoint is: ':443'. Nikto cannot test HTTP/3 over QUIC. See: https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/alt-svc\n+ /: The X-Content-Type-Options header is not set. This could allow the user agent to render the content of the site in a different fashion to the MIME type. See: https://www.netsparker.com/web-vulnerability-scanner/vulnerabilities/missing-content-type-header/",
+      "error": "",
+      "timed_out": true
+    }
+  },
+  "finished_at": "2026-04-25T10:45:06.631344"
+}

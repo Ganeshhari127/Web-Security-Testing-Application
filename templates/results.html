@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Results #{{ scan.id }} — WebScanner Pro</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">🛡️</div>
+      <div class="sidebar-logo-text">
+        WebScanner<span style="color:var(--accent-cyan)">Pro</span>
+        <small>Security Platform</small>
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">Main</div>
+      <a href="{{ url_for('dashboard') }}" class="nav-item"><span class="icon">🏠</span> Dashboard</a>
+      <a href="{{ url_for('new_scan') }}" class="nav-item"><span class="icon">🔍</span> New Scan</a>
+      <a href="{{ url_for('history') }}" class="nav-item active"><span class="icon">📋</span> Scan History</a>
+    </div>
+    <div class="nav-section" style="margin-top:16px;">
+      <div class="nav-section-label">Account</div>
+      <a href="{{ url_for('logout') }}" class="nav-item"><span class="icon">🚪</span> Logout</a>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar">{{ current_user.name[0].upper() }}</div>
+        <div>
+          <div class="user-name">{{ current_user.name }}</div>
+          <div class="user-email">{{ current_user.email or current_user.phone_number or 'OAuth User' }}</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <!-- Header -->
+    <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;">
+      <div>
+        <h1 class="page-title">📊 Scan Results</h1>
+        <p class="page-subtitle">
+          Scan <code style="color:var(--accent-cyan)">#{{ scan.id }}</code>
+          &nbsp;·&nbsp; Target: <strong>{{ scan.target_url }}</strong>
+          &nbsp;·&nbsp; {{ scan.scan_date.strftime('%b %d, %Y %H:%M') }}
+        </p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="{{ url_for('history') }}" class="btn btn-outline">← History</a>
+        {% if scan.scan_status == 'completed' and scan.results_path %}
+        <a href="{{ url_for('download_pdf', scan_id=scan.id) }}"
+           class="btn btn-outline"
+           style="border-color:var(--accent-cyan);color:var(--accent-cyan);">
+          📥 Download PDF
+        </a>
+        {% endif %}
+        <a href="{{ url_for('new_scan') }}" class="btn btn-primary">🚀 New Scan</a>
+      </div>
+    </div>
+
+    <!-- Summary Bar -->
+    <div class="stats-grid" style="margin-bottom:28px;">
+      {% set tools = results.get('tools', {}) %}
+      {% set completed_count = tools.values()|selectattr('status','eq','completed')|list|length %}
+      {% set error_count     = tools.values()|selectattr('status','in',['not_installed','error','timeout'])|list|length %}
+      <div class="stat-card">
+        <div class="stat-icon">🔧</div>
+        <div class="stat-value text-cyan">{{ tools|length }}</div>
+        <div class="stat-label">Tools Run</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value text-success">{{ completed_count }}</div>
+        <div class="stat-label">Successful</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">⚠️</div>
+        <div class="stat-value" style="color:var(--accent-orange)">{{ error_count }}</div>
+        <div class="stat-label">Issues</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">⏱️</div>
+        <div class="stat-value" style="font-size:1.2rem;color:var(--accent-purple)">
+          {% if results.started_at and results.finished_at %}
+            Done
+          {% else %}
+            N/A
+          {% endif %}
+        </div>
+        <div class="stat-label">Status</div>
+      </div>
+    </div>
+
+    <!-- Tool Results -->
+    {% if tools %}
+      {% set tool_meta = {
+        'nmap':      {'icon': '🔍', 'label': 'Nmap', 'desc': 'Port discovery & service detection'},
+        'whatweb':   {'icon': '🌐', 'label': 'WhatWeb', 'desc': 'Technology fingerprinting'},
+        'nikto':     {'icon': '🛡️', 'label': 'Nikto', 'desc': 'Vulnerability scanner'},
+        'gobuster':  {'icon': '📁', 'label': 'Gobuster', 'desc': 'Directory brute-force'},
+        'owasp_zap': {'icon': '⚡', 'label': 'OWASP ZAP', 'desc': 'Web app vulnerability scanner'},
+      } %}
+
+      {% for key, data in tools.items() %}
+        {% set meta = tool_meta.get(key, {'icon': '🔧', 'label': key, 'desc': ''}) %}
+        <div class="card" style="margin-bottom:20px;">
+          <div class="result-tool-header" style="margin-bottom:0;">
+            <span style="font-size:1.6rem;">{{ meta.icon }}</span>
+            <div style="flex:1;">
+              <div style="font-weight:700;font-size:1rem;color:var(--text-primary);">{{ meta.label }}</div>
+              <div style="font-size:.78rem;color:var(--text-muted);">{{ meta.desc }}</div>
+            </div>
+            {% if data.status == 'completed' %}
+              <span class="badge badge-success">✅ Completed</span>
+            {% elif data.status == 'timeout' %}
+              <span class="badge badge-warning">⏱️ Partial (Timeout)</span>
+            {% elif data.status == 'not_installed' %}
+              <span class="badge badge-danger">❌ Not Installed</span>
+            {% elif data.status == 'info' %}
+              <span class="badge badge-info">ℹ️ Info</span>
+            {% else %}
+              <span class="badge badge-warning">⚠️ {{ data.status }}</span>
+            {% endif %}
+
+            <!-- Expand/Collapse -->
+            <button onclick="toggleResult('{{ key }}')"
+                    style="background:rgba(0,212,255,.08);border:1px solid var(--border-color);color:var(--accent-cyan);
+                           padding:6px 14px;border-radius:6px;cursor:pointer;font-size:.8rem;font-family:inherit;margin-left:8px;"
+                    id="toggle-{{ key }}">▼ Show</button>
+          </div>
+
+          <div id="result-{{ key }}" style="display:none;margin-top:16px;">
+            {% if data.output %}
+            <pre class="result-output">{{ data.output }}</pre>
+            {% endif %}
+            {% if data.error and data.error != data.output %}
+            <div style="margin-top:10px;">
+              <small style="color:var(--accent-red);font-size:.75rem;text-transform:uppercase;font-weight:600;">Errors / Warnings</small>
+              <pre class="result-output" style="color:#fca5a5;margin-top:6px;">{{ data.error }}</pre>
+            </div>
+            {% endif %}
+            {% if not data.output and not data.error %}
+            <p style="color:var(--text-muted);font-size:.85rem;">No output captured.</p>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+
+    {% else %}
+      <div class="card" style="text-align:center;padding:48px;">
+        <div style="font-size:3rem;margin-bottom:16px;">📭</div>
+        <h3>No results available</h3>
+        <p style="color:var(--text-secondary);margin-top:8px;">The scan may still be running or encountered an error.</p>
+      </div>
+    {% endif %}
+
+    <!-- PDF Download CTA -->
+    {% if scan.scan_status == 'completed' and scan.results_path %}
+    <div style="text-align:center;margin-top:8px;padding-bottom:28px;">
+      <a href="{{ url_for('download_pdf', scan_id=scan.id) }}"
+         class="btn btn-outline"
+         style="border-color:var(--accent-cyan);color:var(--accent-cyan);font-size:.85rem;">
+        📥 Download Full PDF Report
+      </a>
+      <br/>
+      <small style="color:var(--text-muted);font-size:.75rem;margin-top:6px;display:block;">
+        webscannerpro_report_{{ scan.id }}.pdf
+      </small>
+    </div>
+    {% endif %}
+  </main>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script>
+function toggleResult(key) {
+  const el  = document.getElementById('result-' + key);
+  const btn = document.getElementById('toggle-' + key);
+  if (el.style.display === 'none') {
+    el.style.display = 'block';
+    btn.textContent = '▲ Hide';
+  } else {
+    el.style.display = 'none';
+    btn.textContent = '▼ Show';
+  }
+}
+// Auto-expand first tool
+document.addEventListener('DOMContentLoaded', () => {
+  const first = document.querySelector('[id^="result-"]');
+  const firstBtn = document.querySelector('[id^="toggle-"]');
+  if (first && firstBtn) { first.style.display = 'block'; firstBtn.textContent = '▲ Hide'; }
+});
+</script>
+</body>
+</html>

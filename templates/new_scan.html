@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New Scan — WebScanner Pro</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-container">
+    {% for cat, msg in messages %}
+    <div class="flash flash-{{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<div class="app-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">🛡️</div>
+      <div class="sidebar-logo-text">
+        WebScanner<span style="color:var(--accent-cyan)">Pro</span>
+        <small>Security Platform</small>
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">Main</div>
+      <a href="{{ url_for('dashboard') }}" class="nav-item">
+        <span class="icon">🏠</span> Dashboard
+      </a>
+      <a href="{{ url_for('new_scan') }}" class="nav-item active">
+        <span class="icon">🔍</span> New Scan
+      </a>
+      <a href="{{ url_for('history') }}" class="nav-item">
+        <span class="icon">📋</span> Scan History
+      </a>
+    </div>
+    <div class="nav-section" style="margin-top:16px;">
+      <div class="nav-section-label">Account</div>
+      <a href="{{ url_for('logout') }}" class="nav-item">
+        <span class="icon">🚪</span> Logout
+      </a>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar">{{ current_user.name[0].upper() }}</div>
+        <div>
+          <div class="user-name">{{ current_user.name }}</div>
+          <div class="user-email">{{ current_user.email or current_user.phone_number or 'OAuth User' }}</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main-content">
+    <div class="page-header">
+      <h1 class="page-title">🔍 New Scan</h1>
+      <p class="page-subtitle">Enter a target URL to begin a comprehensive security assessment.</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;">
+
+      <!-- Scan Form -->
+      <div class="card">
+        <div class="section-title">Target Configuration</div>
+        <form method="POST" action="{{ url_for('new_scan') }}" id="scan-form">
+          <div class="form-group">
+            <label class="form-label" for="target_url">Target Website URL</label>
+            <input class="form-control" type="url" id="target_url" name="target_url"
+                   placeholder="https://example.com"
+                   style="font-size:1rem;padding:16px;"
+                   required />
+            <small style="color:var(--text-muted);font-size:.78rem;margin-top:6px;display:block;">
+              Only scan websites you own or have explicit permission to test.
+            </small>
+          </div>
+
+          <div style="background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.2);border-radius:var(--radius-sm);padding:14px;margin-bottom:20px;">
+            <p style="color:var(--accent-orange);font-size:.85rem;font-weight:600;margin-bottom:4px;">⚠️ Legal Notice</p>
+            <p style="color:var(--text-secondary);font-size:.8rem;line-height:1.6;">
+              Unauthorized scanning of systems is illegal. By submitting, you confirm you have
+              permission to test the target.
+            </p>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full" id="submit-scan-btn" style="padding:14px;">
+            🚀 Start Security Scan
+          </button>
+        </form>
+      </div>
+
+      <!-- What will run -->
+      <div class="card">
+        <div class="section-title">Tools That Will Run</div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          {% set tool_list = [
+            ('🔍', 'Nmap', 'Port discovery & service detection', 'Network'),
+            ('🌐', 'WhatWeb', 'Technology fingerprinting', 'Recon'),
+            ('🛡️', 'Nikto', 'Vulnerability & misconfiguration scan', 'Vuln'),
+            ('📁', 'Gobuster', 'Hidden directory brute-force', 'Recon'),
+            ('⚡', 'OWASP ZAP', 'Web app vulnerability scanner', 'AppSec'),
+          ] %}
+          {% for icon, name, desc, tag in tool_list %}
+          <div style="display:flex;align-items:center;gap:14px;padding:12px;background:rgba(255,255,255,.03);border:1px solid var(--border-color);border-radius:var(--radius-sm);">
+            <span style="font-size:1.4rem;width:32px;text-align:center;">{{ icon }}</span>
+            <div style="flex:1;">
+              <div style="font-weight:600;font-size:.9rem;color:var(--text-primary);">{{ name }}</div>
+              <div style="font-size:.78rem;color:var(--text-muted);">{{ desc }}</div>
+            </div>
+            <span class="badge badge-info" style="font-size:.68rem;">{{ tag }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        <p style="font-size:.78rem;color:var(--text-muted);margin-top:16px;text-align:center;">
+          Scans run in parallel. Estimated time: 1–5 minutes depending on target.
+        </p>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script>
+document.getElementById('scan-form')?.addEventListener('submit', function() {
+  const btn = document.getElementById('submit-scan-btn');
+  btn.disabled = true;
+  btn.innerHTML = '<span style="animation:spin 1s linear infinite;display:inline-block">⚡</span> Launching Scan…';
+});
+</script>
+<style>
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</body>
+</html>

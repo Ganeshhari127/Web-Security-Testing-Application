@@ -1,0 +1,38 @@
+{
+  "scan_id": 6,
+  "target_url": "https://slcs.edu.in/",
+  "started_at": "2026-04-25T11:15:00.201891",
+  "tools": {
+    "whatweb": {
+      "status": "completed",
+      "output": "https://slcs.edu.in/ [200 OK] Apache, Bootstrap[6.0.11], Country[UNITED STATES][US], Email[admin@slcs.edu.in,admissions@slcs.edu.in], Frame, HTML5, HTTPServer[Apache], IP[64.202.189.97], JQuery[3.6.0,6.0.11], MetaGenerator[Powered by Slider Revolution 6.5.1 - responsive, Mobile-Friendly Slider Plugin for WordPress with comfortable drag and drop interface.,Powered by WPBakery Page Builder - drag and drop page builder for WordPress.,Site Kit by Google 1.177.0,WordPress 6.0.11], PoweredBy[Slider,WPBakery], Script[text/html], Title[SLCS &#8211; Arts and Science College in Madurai | Top College In Madurai &#8211; Bsc Animation &#8211; Bsc Viscom &#8211; Bcom Honors Acca &#8211; Bcom Honors- MBA], UncommonHeaders[link], WordPress[6.0.11]",
+      "error": "",
+      "timed_out": false
+    },
+    "owasp_zap": {
+      "status": "completed",
+      "output": "HTTP 200 https://slcs.edu.in/\n\nResponse Headers:\n  Date: Sat, 25 Apr 2026 05:45:17 GMT\n  Server: Apache\n  Link: <https://slcs.edu.in/wp-json/>; rel=\"https://api.w.org/\", <https://slcs.edu.in/wp-json/wp/v2/pages/8583>; rel=\"alternate\"; type=\"application/json\", <https://slcs.edu.in/>; rel=shortlink\n  Connection: close\n  Transfer-Encoding: chunked\n  Content-Type: text/html; charset=UTF-8\n\nSecurity Header Analysis:\n  [MISSING]  Strict-Transport-Security  (HSTS)\n  [MISSING]  Content-Security-Policy  (CSP)\n  [MISSING]  X-Frame-Options  (Clickjacking protection)\n  [MISSING]  X-Content-Type-Options  (MIME sniffing protection)\n  [MISSING]  X-XSS-Protection  (XSS filter)\n  [MISSING]  Referrer-Policy  (Referrer policy)\n  [MISSING]  Permissions-Policy  (Permissions policy)\n\nWARNING: 7 security header(s) missing: Strict-Transport-Security, Content-Security-Policy, X-Frame-Options, X-Content-Type-Options, X-XSS-Protection, Referrer-Policy, Permissions-Policy",
+      "error": "",
+      "timed_out": false
+    },
+    "nikto": {
+      "status": "completed",
+      "output": "- Nikto v2.5.0\n---------------------------------------------------------------------------\n+ Multiple IPs found: 64.202.189.97, 64:ff9b::40ca:bd61\n---------------------------------------------------------------------------\n+ 0 host(s) tested",
+      "error": "",
+      "timed_out": false
+    },
+    "nmap": {
+      "status": "completed",
+      "output": "Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-04-25 16:45 IST\nNmap scan report for slcs.edu.in (64.202.189.97)\nHost is up (0.63s latency).\nOther addresses for slcs.edu.in (not scanned): 64:ff9b::40ca:bd61\nrDNS record for 64.202.189.97: 97.189.202.64.host.secureserver.net\nNot shown: 6 closed tcp ports (reset), 3 filtered tcp ports (no-response)\nSome closed ports may be reported as filtered due to --defeat-rst-ratelimit\nPORT     STATE SERVICE  VERSION\n21/tcp   open  ftp      Pure-FTPd\n22/tcp   open  ssh      OpenSSH 7.4 (protocol 2.0)\n53/tcp   open  domain   (generic dns response: NOTIMP)\n80/tcp   open  http     Apache httpd\n110/tcp  open  pop3     Dovecot pop3d\n143/tcp  open  imap     Dovecot imapd\n443/tcp  open  ssl/http Apache httpd\n|_http-title: Did not follow redirect to https:///\n| http-headers: \n|   Date: Sat, 25 Apr 2026 05:45:44 GMT\n|   Server: Apache\n|   X-Redirect-By: WordPress\n|   Location: https:///\n|   Connection: close\n|   Content-Type: text/html; charset=UTF-8\n|   \n|_  (Request type: GET)\n3306/tcp open  mysql    MySQL (unauthorized)\n1 service unrecognized despite returning data. If you know the service/version, please submit the following fingerprint at https://nmap.org/cgi-bin/submit.cgi?new-service :\nSF-Port53-TCP:V=7.94SVN%I=7%D=4/25%Time=69ECA24B%P=x86_64-pc-linux-gnu%r(D\nSF:NSStatusRequestTCP,E,\"\\0\\x0c\\0\\0\\x90\\x04\\0\\0\\0\\0\\0\\0\\0\\0\");\n\nService detection performed. Please report any incorrect results at https://nmap.org/submit/ .\nNmap done: 1 IP address (1 host up) scanned in 59.55 seconds",
+      "error": "",
+      "timed_out": false
+    },
+    "gobuster": {
+      "status": "timeout",
+      "output": "\u001b[2K/.history             (Status: 301) [Size: 0] [--> https://slcs.edu.in/.history/]\n\n\u001b[2K/.web                 (Status: 301) [Size: 0] [--> https://slcs.edu.in/webinar/]\n\n\u001b[2K/~adm                 (Status: 301) [Size: 0] [--> https://slcs.edu.in/administrative-training-for-non-teaching-staff-members-on-office-management/]",
+      "error": "",
+      "timed_out": true
+    }
+  },
+  "finished_at": "2026-04-25T11:16:20.281521"
+}

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — WebScanner Pro</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-container">
+    {% for cat, msg in messages %}
+    <div class="flash flash-{{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<div class="app-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">🛡️</div>
+      <div class="sidebar-logo-text">
+        WebScanner<span style="color:var(--accent-cyan)">Pro</span>
+        <small>Security Platform</small>
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-section-label">Main</div>
+      <a href="{{ url_for('dashboard') }}" class="nav-item active">
+        <span class="icon">🏠</span> Dashboard
+      </a>
+      <a href="{{ url_for('new_scan') }}" class="nav-item">
+        <span class="icon">🔍</span> New Scan
+      </a>
+      <a href="{{ url_for('history') }}" class="nav-item">
+        <span class="icon">📋</span> Scan History
+      </a>
+    </div>
+
+    <div class="nav-section" style="margin-top:16px;">
+      <div class="nav-section-label">Account</div>
+      <a href="{{ url_for('logout') }}" class="nav-item">
+        <span class="icon">🚪</span> Logout
+      </a>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar">{{ current_user.name[0].upper() }}</div>
+        <div>
+          <div class="user-name">{{ current_user.name }}</div>
+          <div class="user-email">{{ current_user.email or current_user.phone_number or 'OAuth User' }}</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="page-header">
+      <h1 class="page-title">Dashboard</h1>
+      <p class="page-subtitle">Welcome back, {{ current_user.name }}! Here's your security overview.</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">🔍</div>
+        <div class="stat-value text-cyan">{{ total }}</div>
+        <div class="stat-label">Total Scans</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value text-success">{{ completed }}</div>
+        <div class="stat-label">Completed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">⚡</div>
+        <div class="stat-value" style="color:var(--accent-orange)">{{ running }}</div>
+        <div class="stat-label">Running</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🛡️</div>
+        <div class="stat-value" style="color:var(--accent-purple)">5</div>
+        <div class="stat-label">Tools Available</div>
+      </div>
+    </div>
+
+    <!-- Quick Action -->
+    <div style="margin-bottom:32px;">
+      <a href="{{ url_for('new_scan') }}" class="btn btn-primary" id="start-scan-btn">
+        🚀 Start New Scan
+      </a>
+      <a href="{{ url_for('history') }}" class="btn btn-outline" style="margin-left:12px;">
+        📋 View History
+      </a>
+    </div>
+
+    <!-- About Platform -->
+    <div class="card" style="margin-bottom:32px;">
+      <div class="section-title">About This Platform</div>
+      <p style="color:var(--text-secondary);margin-bottom:24px;line-height:1.8;">
+        <strong style="color:var(--text-primary)">WebScanner Pro</strong> is a professional-grade
+        web security analysis platform that orchestrates industry-standard Linux security tools to
+        provide comprehensive vulnerability assessments. Simply enter a target URL and our platform
+        automatically runs multiple scanner tools in parallel, collecting and presenting results in
+        a clean, readable format.
+      </p>
+
+      <div class="tools-grid">
+        <!-- Nmap -->
+        <div class="tool-card">
+          <div class="tool-name">🔍 Nmap</div>
+          <div class="tool-desc">
+            Network Mapper — the industry-standard port scanner. Detects open ports, running services,
+            OS fingerprinting, and network exposure to identify potential attack surfaces.
+          </div>
+          <span class="tool-badge">Network Discovery</span>
+        </div>
+
+        <!-- WhatWeb -->
+        <div class="tool-card">
+          <div class="tool-name">🌐 WhatWeb</div>
+          <div class="tool-desc">
+            Web technology fingerprinter. Identifies CMS platforms (WordPress, Drupal), JavaScript
+            frameworks, web servers (Apache, Nginx), and analytics tools used by the target.
+          </div>
+          <span class="tool-badge">Tech Fingerprinting</span>
+        </div>
+
+        <!-- Nikto -->
+        <div class="tool-card">
+          <div class="tool-name">🛡️ Nikto</div>
+          <div class="tool-desc">
+            Web server vulnerability scanner. Checks for dangerous files, outdated software versions,
+            misconfigurations, and over 6,700 known vulnerabilities and version-specific issues.
+          </div>
+          <span class="tool-badge">Vulnerability Scan</span>
+        </div>
+
+        <!-- Gobuster -->
+        <div class="tool-card">
+          <div class="tool-name">📁 Gobuster</div>
+          <div class="tool-desc">
+            Directory and file brute-forcer. Discovers hidden endpoints, admin panels, backup files,
+            and sensitive directories that could expose the application to attackers.
+          </div>
+          <span class="tool-badge">Directory Busting</span>
+        </div>
+
+        <!-- OWASP ZAP -->
+        <div class="tool-card" style="grid-column: span 1;">
+          <div class="tool-name">⚡ OWASP ZAP</div>
+          <div class="tool-desc">
+            The world's most popular free security tool. Performs active and passive scanning for
+            OWASP Top 10 vulnerabilities including XSS, SQL injection, and broken authentication.
+          </div>
+          <span class="tool-badge">Web App Scanner</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Scans -->
+    {% if recent %}
+    <div class="card">
+      <div class="section-title">Recent Scans</div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Target URL</th>
+              <th>Date</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for scan in recent %}
+            <tr>
+              <td style="font-family:'JetBrains Mono',monospace;color:var(--accent-cyan)">#{{ scan.id }}</td>
+              <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                {{ scan.target_url }}
+              </td>
+              <td>{{ scan.scan_date.strftime('%b %d, %Y %H:%M') }}</td>
+              <td>
+                {% if scan.scan_status == 'completed' %}
+                  <span class="badge badge-success">✅ Completed</span>
+                {% elif scan.scan_status == 'running' %}
+                  <span class="badge badge-warning">⚡ Running</span>
+                {% elif scan.scan_status == 'failed' %}
+                  <span class="badge badge-danger">❌ Failed</span>
+                {% else %}
+                  <span class="badge badge-muted">🕐 Queued</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if scan.scan_status == 'completed' %}
+                  <a href="{{ url_for('results', scan_id=scan.id) }}" class="btn btn-outline" style="padding:6px 14px;font-size:.8rem;">
+                    View
+                  </a>
+                {% elif scan.scan_status == 'running' %}
+                  <a href="{{ url_for('scan_progress', scan_id=scan.id) }}" class="btn btn-outline" style="padding:6px 14px;font-size:.8rem;">
+                    Watch
+                  </a>
+                {% else %}
+                  <span style="color:var(--text-muted);font-size:.8rem;">—</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% else %}
+    <div class="card" style="text-align:center;padding:48px;">
+      <div style="font-size:3rem;margin-bottom:16px;">🔍</div>
+      <h3 style="margin-bottom:8px;">No scans yet</h3>
+      <p style="color:var(--text-secondary);margin-bottom:24px;">Start your first security scan to see results here.</p>
+      <a href="{{ url_for('new_scan') }}" class="btn btn-primary">🚀 Start First Scan</a>
+    </div>
+    {% endif %}
+  </main>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

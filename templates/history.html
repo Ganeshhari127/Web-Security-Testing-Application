@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scan History — WebScanner Pro</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-container">
+    {% for cat, msg in messages %}
+    <div class="flash flash-{{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">🛡️</div>
+      <div class="sidebar-logo-text">
+        WebScanner<span style="color:var(--accent-cyan)">Pro</span>
+        <small>Security Platform</small>
+      </div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-section-label">Main</div>
+      <a href="{{ url_for('dashboard') }}" class="nav-item"><span class="icon">🏠</span> Dashboard</a>
+      <a href="{{ url_for('new_scan') }}" class="nav-item"><span class="icon">🔍</span> New Scan</a>
+      <a href="{{ url_for('history') }}" class="nav-item active"><span class="icon">📋</span> Scan History</a>
+    </div>
+    <div class="nav-section" style="margin-top:16px;">
+      <div class="nav-section-label">Account</div>
+      <a href="{{ url_for('logout') }}" class="nav-item"><span class="icon">🚪</span> Logout</a>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar">{{ current_user.name[0].upper() }}</div>
+        <div>
+          <div class="user-name">{{ current_user.name }}</div>
+          <div class="user-email">{{ current_user.email or current_user.phone_number or 'OAuth User' }}</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;">
+      <div>
+        <h1 class="page-title">📋 Scan History</h1>
+        <p class="page-subtitle">All your previous security scans — only visible to you.</p>
+      </div>
+      <a href="{{ url_for('new_scan') }}" class="btn btn-primary">🚀 New Scan</a>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div style="display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap;">
+      <button class="filter-btn active" onclick="filterScans('all')" id="filter-all">All ({{ scans|length }})</button>
+      <button class="filter-btn" onclick="filterScans('completed')" id="filter-completed">
+        ✅ Completed ({{ scans|selectattr('scan_status','eq','completed')|list|length }})
+      </button>
+      <button class="filter-btn" onclick="filterScans('running')" id="filter-running">
+        ⚡ Running ({{ scans|selectattr('scan_status','eq','running')|list|length }})
+      </button>
+      <button class="filter-btn" onclick="filterScans('queued')" id="filter-queued">
+        🕐 Queued ({{ scans|selectattr('scan_status','eq','queued')|list|length }})
+      </button>
+    </div>
+
+    {% if scans %}
+    <div class="card">
+      <div class="table-wrapper">
+        <table id="scans-table">
+          <thead>
+            <tr>
+              <th>Scan ID</th>
+              <th>Target URL</th>
+              <th>Scan Date</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for scan in scans %}
+            <tr data-status="{{ scan.scan_status }}" class="scan-row">
+              <td>
+                <span style="font-family:'JetBrains Mono',monospace;color:var(--accent-cyan);font-size:.9rem;">#{{ scan.id }}</span>
+              </td>
+              <td style="max-width:300px;">
+                <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                  <a href="{{ scan.target_url }}" target="_blank" rel="noopener noreferrer"
+                     style="color:var(--text-primary);font-size:.88rem;" title="{{ scan.target_url }}">
+                    {{ scan.target_url }}
+                  </a>
+                </div>
+              </td>
+              <td style="white-space:nowrap;font-size:.85rem;">
+                {{ scan.scan_date.strftime('%b %d, %Y') }}<br/>
+                <span style="color:var(--text-muted);font-size:.78rem;">{{ scan.scan_date.strftime('%H:%M:%S') }}</span>
+              </td>
+              <td>
+                {% if scan.scan_status == 'completed' %}
+                  <span class="badge badge-success">✅ Completed</span>
+                {% elif scan.scan_status == 'running' %}
+                  <span class="badge badge-warning">⚡ Running</span>
+                {% elif scan.scan_status == 'failed' %}
+                  <span class="badge badge-danger">❌ Failed</span>
+                {% else %}
+                  <span class="badge badge-muted">🕐 Queued</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="action-btns">
+                  {% if scan.scan_status == 'completed' %}
+                    <a href="{{ url_for('results', scan_id=scan.id) }}"
+                       class="btn-action btn-view" title="View Scan Results">
+                      👁 View
+                    </a>
+                    <a href="{{ url_for('download_pdf', scan_id=scan.id) }}"
+                       class="btn-action btn-pdf" title="Download PDF Report">
+                      📄 PDF
+                    </a>
+                    <a href="{{ url_for('download_excel', scan_id=scan.id) }}"
+                       class="btn-action btn-excel" title="Download Excel Report">
+                      📊 Excel
+                    </a>
+                  {% elif scan.scan_status == 'running' %}
+                    <a href="{{ url_for('scan_progress', scan_id=scan.id) }}"
+                       class="btn-action btn-watch" title="Watch Live Progress">
+                      ⚡ Watch
+                    </a>
+                  {% endif %}
+                  <form method="POST" action="{{ url_for('delete_scan', scan_id=scan.id) }}"
+                        style="display:inline;"
+                        onsubmit="return confirmDelete({{ scan.id }}, '{{ scan.target_url | replace("'", "\\'") }}')">
+                    <button type="submit" class="btn-action btn-delete" title="Delete this scan">
+                      🗑 Delete
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% else %}
+    <div class="card" style="text-align:center;padding:60px 40px;">
+      <div style="font-size:4rem;margin-bottom:20px;">📂</div>
+      <h3 style="margin-bottom:10px;">No scans found</h3>
+      <p style="color:var(--text-secondary);margin-bottom:28px;">
+        You haven't run any security scans yet. Start your first scan to see it here.
+      </p>
+      <a href="{{ url_for('new_scan') }}" class="btn btn-primary">🚀 Start First Scan</a>
+    </div>
+    {% endif %}
+  </main>
+</div>
+
+<style>
+.filter-btn {
+  padding: 8px 18px; border-radius: 100px;
+  border: 1.5px solid var(--border-color);
+  background: transparent; color: var(--text-secondary);
+  cursor: pointer; font-family: 'Inter', sans-serif;
+  font-size: .82rem; font-weight: 600;
+  transition: all .2s;
+}
+.filter-btn:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+.filter-btn.active { background: rgba(0,212,255,.1); border-color: var(--accent-cyan); color: var(--accent-cyan); }
+
+/* ── Action buttons ── */
+.action-btns { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
+.btn-action {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 11px; border-radius: 6px; font-size: .79rem;
+  font-weight: 600; font-family: 'Inter', sans-serif;
+  cursor: pointer; text-decoration: none; border: 1.5px solid transparent;
+  transition: all .18s ease; white-space: nowrap;
+}
+.btn-view  { background: rgba(0,212,255,.10); border-color: var(--accent-cyan);  color: var(--accent-cyan); }
+.btn-view:hover  { background: rgba(0,212,255,.22); transform: translateY(-1px); }
+.btn-pdf   { background: rgba(30,58,138,.25);  border-color: #60a5fa; color: #93c5fd; }
+.btn-pdf:hover   { background: rgba(30,58,138,.45); transform: translateY(-1px); }
+.btn-excel { background: rgba(16,185,129,.10); border-color: #10b981; color: #34d399; }
+.btn-excel:hover { background: rgba(16,185,129,.25); transform: translateY(-1px); }
+.btn-watch { background: rgba(245,158,11,.10); border-color: var(--accent-orange, #f59e0b); color: #fbbf24; }
+.btn-watch:hover { background: rgba(245,158,11,.25); transform: translateY(-1px); }
+.btn-delete { background: rgba(239,68,68,.08);  border-color: #ef4444; color: #f87171; }
+.btn-delete:hover { background: rgba(239,68,68,.22); transform: translateY(-1px); }
+</style>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script>
+function filterScans(status) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('filter-' + status)?.classList.add('active');
+  document.querySelectorAll('.scan-row').forEach(row => {
+    row.style.display = (status === 'all' || row.dataset.status === status) ? '' : 'none';
+  });
+}
+
+function confirmDelete(scanId, targetUrl) {
+  return window.confirm(
+    '⚠️  Delete Scan #' + scanId + '?\n\n' +
+    'Target: ' + targetUrl + '\n\n' +
+    'This will permanently remove the scan record and all stored results.\n' +
+    'This action cannot be undone.'
+  );
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account — WebScanner Pro</title>
+  <meta name="description" content="Choose how you want to register on WebScanner Pro." />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <style>
+    .method-card {
+      display: flex; align-items: center; gap: 18px;
+      padding: 22px 24px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      cursor: pointer; text-decoration: none;
+      color: var(--text-primary);
+      transition: all 0.3s; position: relative; overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .method-card::before {
+      content: ""; position: absolute; inset: 0;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+      opacity: 0; transition: opacity 0.3s;
+    }
+    .method-card:hover {
+      border-color: var(--accent-cyan);
+      transform: translateX(6px);
+      box-shadow: -4px 0 24px rgba(0,212,255,0.2), var(--shadow-card);
+      color: var(--text-primary);
+    }
+    .method-card:hover::before { opacity: 0.05; }
+    .method-icon {
+      width: 52px; height: 52px; border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem; flex-shrink: 0; position: relative; z-index: 1;
+    }
+    .method-icon.google  { background: rgba(255,255,255,0.08); }
+    .method-icon.phone   { background: rgba(0,212,255,0.1); }
+    .method-icon.email   { background: rgba(139,92,246,0.1); }
+    .method-body { flex: 1; position: relative; z-index: 1; }
+    .method-title { font-weight: 700; font-size: 1rem; margin-bottom: 3px; }
+    .method-desc  { font-size: 0.8rem; color: var(--text-muted); }
+    .method-arrow {
+      font-size: 1.2rem; color: var(--text-muted);
+      transition: transform 0.2s, color 0.2s;
+      position: relative; z-index: 1;
+    }
+    .method-card:hover .method-arrow { transform: translateX(6px); color: var(--accent-cyan); }
+    .method-card:hover .method-title { color: var(--accent-cyan); }
+
+    .badge-new {
+      position: absolute; top: 18px; right: 60px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+      color: #fff; font-size: 0.65rem; font-weight: 700;
+      padding: 2px 8px; border-radius: 100px; letter-spacing: 0.05em;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-container">
+    {% for cat, msg in messages %}
+    <div class="flash flash-{{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<div class="auth-layout">
+  <div class="auth-card" style="max-width:480px;">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">🛡️</div>
+      <div class="auth-logo-text">WebScanner<span>Pro</span></div>
+    </div>
+
+    <h1 class="auth-title">Create your account</h1>
+    <p class="auth-subtitle" style="margin-bottom:28px;">
+      Choose how you'd like to get started. All methods are equally secure.
+    </p>
+
+    <!-- Google -->
+    <a href="{{ url_for('google_login') }}" class="method-card" id="reg-google">
+      <div class="method-icon google">
+        <svg width="26" height="26" viewBox="0 0 48 48">
+          <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.2l6.7-6.7C35.8 2.6 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.3 13.4 17.6 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.7c-.6 3-2.3 5.5-4.9 7.2l7.7 6c4.5-4.1 7-10.3 7-17.2z"/>
+          <path fill="#FBBC05" d="M10.5 28.6A14.6 14.6 0 0 1 9.5 24c0-1.6.3-3.1.8-4.6l-7.8-6A23.9 23.9 0 0 0 0 24c0 3.9.9 7.5 2.5 10.8l8-6.2z"/>
+          <path fill="#34A853" d="M24 48c6.3 0 11.6-2.1 15.4-5.7l-7.7-6c-2.1 1.4-4.8 2.3-7.7 2.3-6.4 0-11.8-4.3-13.7-10.1l-8 6.2C6.2 42.5 14.5 48 24 48z"/>
+        </svg>
+      </div>
+      <div class="method-body">
+        <div class="method-title">Continue with Google</div>
+        <div class="method-desc">Sign up instantly using your Google account</div>
+      </div>
+      <span class="method-arrow">›</span>
+    </a>
+
+    <!-- Phone -->
+    <a href="{{ url_for('login') }}#phone" class="method-card" id="reg-phone"
+       onclick="sessionStorage.setItem('openTab','tab-phone'); return true;">
+      <div class="method-icon phone">📱</div>
+      <div class="method-body">
+        <div class="method-title">Register with Phone Number</div>
+        <div class="method-desc">Get an OTP on your phone — no password needed</div>
+      </div>
+      <span class="method-arrow">›</span>
+    </a>
+
+    <!-- Email -->
+    <a href="{{ url_for('register_email') }}" class="method-card" id="reg-email">
+      <span class="badge-new">Recommended</span>
+      <div class="method-icon email">✉️</div>
+      <div class="method-body">
+        <div class="method-title">Register with Email & Password</div>
+        <div class="method-desc">Classic account with full control</div>
+      </div>
+      <span class="method-arrow">›</span>
+    </a>
+
+    <p class="text-center mt-6" style="color:var(--text-secondary);font-size:.88rem;">
+      Already have an account? <a href="{{ url_for('login') }}">Sign in</a>
+    </p>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

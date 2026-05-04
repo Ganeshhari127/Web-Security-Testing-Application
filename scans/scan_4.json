@@ -1,0 +1,38 @@
+{
+  "scan_id": 4,
+  "target_url": "https://slcs.edu.in/",
+  "started_at": "2026-04-25T10:45:48.868189",
+  "tools": {
+    "owasp_zap": {
+      "status": "completed",
+      "output": "HTTP 200 https://slcs.edu.in/\n\nResponse Headers:\n  Date: Sat, 25 Apr 2026 05:15:55 GMT\n  Server: Apache\n  Link: <https://slcs.edu.in/wp-json/>; rel=\"https://api.w.org/\", <https://slcs.edu.in/wp-json/wp/v2/pages/8583>; rel=\"alternate\"; type=\"application/json\", <https://slcs.edu.in/>; rel=shortlink\n  Connection: close\n  Transfer-Encoding: chunked\n  Content-Type: text/html; charset=UTF-8\n\nSecurity Header Analysis:\n  [MISSING]  Strict-Transport-Security  (HSTS)\n  [MISSING]  Content-Security-Policy  (CSP)\n  [MISSING]  X-Frame-Options  (Clickjacking protection)\n  [MISSING]  X-Content-Type-Options  (MIME sniffing protection)\n  [MISSING]  X-XSS-Protection  (XSS filter)\n  [MISSING]  Referrer-Policy  (Referrer policy)\n  [MISSING]  Permissions-Policy  (Permissions policy)\n\nWARNING: 7 security header(s) missing: Strict-Transport-Security, Content-Security-Policy, X-Frame-Options, X-Content-Type-Options, X-XSS-Protection, Referrer-Policy, Permissions-Policy",
+      "error": "",
+      "timed_out": false
+    },
+    "gobuster": {
+      "status": "completed",
+      "output": "",
+      "error": "Error: error on running gobuster: unable to connect to https://slcs.edu.in/: Get \"https://slcs.edu.in/\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)",
+      "timed_out": false
+    },
+    "whatweb": {
+      "status": "completed",
+      "output": "https://slcs.edu.in/ [200 OK] Apache, Bootstrap[6.0.11], Country[UNITED STATES][US], Email[admin@slcs.edu.in,admissions@slcs.edu.in], Frame, HTML5, HTTPServer[Apache], IP[64.202.189.97], JQuery[3.6.0,6.0.11], MetaGenerator[Powered by Slider Revolution 6.5.1 - responsive, Mobile-Friendly Slider Plugin for WordPress with comfortable drag and drop interface.,Powered by WPBakery Page Builder - drag and drop page builder for WordPress.,Site Kit by Google 1.177.0,WordPress 6.0.11], PoweredBy[Slider,WPBakery], Script[text/html], Title[SLCS &#8211; Arts and Science College in Madurai | Top College In Madurai &#8211; Bsc Animation &#8211; Bsc Viscom &#8211; Bcom Honors Acca &#8211; Bcom Honors- MBA], UncommonHeaders[link], WordPress[6.0.11]",
+      "error": "",
+      "timed_out": false
+    },
+    "nmap": {
+      "status": "completed",
+      "output": "Starting Nmap 7.94SVN ( https://nmap.org ) at 2026-04-25 16:15 IST\nNmap scan report for slcs.edu.in (64.202.189.97)\nHost is up (0.59s latency).\nOther addresses for slcs.edu.in (not scanned): 64:ff9b::40ca:bd61\nrDNS record for 64.202.189.97: 97.189.202.64.host.secureserver.net\nNot shown: 6 closed tcp ports (conn-refused), 3 filtered tcp ports (no-response)\nSome closed ports may be reported as filtered due to --defeat-rst-ratelimit\nPORT     STATE SERVICE        VERSION\n21/tcp   open  tcpwrapped\n22/tcp   open  tcpwrapped\n53/tcp   open  tcpwrapped\n80/tcp   open  tcpwrapped\n|_http-title: Did not follow redirect to https://slcs.edu.in/\n110/tcp  open  tcpwrapped\n143/tcp  open  tcpwrapped\n443/tcp  open  ssl/tcpwrapped\n|_http-server-header: Apache\n3306/tcp open  tcpwrapped\n\nService detection performed. Please report any incorrect results at https://nmap.org/submit/ .\nNmap done: 1 IP address (1 host up) scanned in 64.88 seconds",
+      "error": "",
+      "timed_out": false
+    },
+    "nikto": {
+      "status": "timeout",
+      "output": "- Nikto v2.5.0\n---------------------------------------------------------------------------\n+ Multiple IPs found: 64.202.189.97, 64:ff9b::40ca:bd61\n+ Target IP:          64.202.189.97\n+ Target Hostname:    slcs.edu.in\n+ Target Port:        443\n---------------------------------------------------------------------------\n+ SSL Info:        Subject:  /CN=slcs.edu.in\n                   Ciphers:  TLS_AES_256_GCM_SHA384\n                   Issuer:   /C=US/ST=Arizona/L=Scottsdale/O=GoDaddy.com, Inc./OU=http:\\/\\/certs.godaddy.com\\/repository\\//CN=Go Daddy Secure Certificate Authority - G2\n+ Start Time:         2026-04-25 16:16:27 (GMT5.5)\n---------------------------------------------------------------------------\n+ Server: Apache",
+      "error": "",
+      "timed_out": true
+    }
+  },
+  "finished_at": "2026-04-25T10:47:18.973383"
+}

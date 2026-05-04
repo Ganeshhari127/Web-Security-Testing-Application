@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — WebScanner Pro</title>
+  <meta name="description" content="Sign in to WebScanner Pro — web security scanning platform." />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <style>
+    .phone-msg { font-size:.85rem; min-height:20px; margin-bottom:10px; font-weight:500; }
+    .phone-msg.success { color: var(--accent-green); }
+    .phone-msg.error   { color: var(--accent-red); }
+
+    .dev-otp-box {
+      display:none;
+      background: rgba(245,158,11,.08);
+      border: 1px solid rgba(245,158,11,.3);
+      border-left: 3px solid var(--accent-orange);
+      border-radius: 6px; padding: 10px 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .85rem; color: var(--accent-orange);
+      margin-bottom: 14px; letter-spacing: 0.05em;
+    }
+    .otp-input-wrap {
+      display: flex; gap: 8px; justify-content: center;
+      margin-bottom: 16px;
+    }
+    .otp-digit {
+      width: 46px; height: 54px;
+      background: rgba(255,255,255,.04);
+      border: 1.5px solid var(--border-color);
+      border-radius: 8px; text-align: center;
+      font-size: 1.4rem; font-family: 'JetBrains Mono', monospace;
+      color: var(--text-primary); outline: none;
+      transition: all .2s;
+    }
+    .otp-digit:focus {
+      border-color: var(--accent-cyan);
+      background: rgba(0,212,255,.05);
+      box-shadow: 0 0 0 3px rgba(0,212,255,.1);
+    }
+  </style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flash-container">
+    {% for cat, msg in messages %}
+    <div class="flash flash-{{ cat }}">{{ msg }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+<div class="auth-layout">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">🛡️</div>
+      <div class="auth-logo-text">WebScanner<span>Pro</span></div>
+    </div>
+
+    <h1 class="auth-title">Welcome back</h1>
+    <p class="auth-subtitle">Sign in to your security dashboard</p>
+
+    <!-- Tab Switcher -->
+    <div class="tabs" role="tablist" id="login-tabs">
+      <button class="tab-btn" data-tab="tab-email"  onclick="switchTab('tab-email')"  role="tab" id="btn-tab-email">📧 Email</button>
+      <button class="tab-btn" data-tab="tab-phone"  onclick="switchTab('tab-phone')"  role="tab" id="btn-tab-phone">📱 Phone</button>
+      <button class="tab-btn" data-tab="tab-google" onclick="switchTab('tab-google')" role="tab" id="btn-tab-google">🔵 Google</button>
+    </div>
+
+    <!-- ── Email Tab ── -->
+    <div class="tab-content" id="tab-email">
+      <form method="POST" action="{{ url_for('login') }}" novalidate id="email-login-form">
+        <div class="form-group">
+          <label class="form-label" for="email">Email Address</label>
+          <input class="form-control" type="email" id="email" name="email"
+                 placeholder="you@example.com" required autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <div style="position:relative;">
+            <input class="form-control" type="password" id="password" name="password"
+                   placeholder="••••••••" required autocomplete="current-password"
+                   style="padding-right:46px;" />
+            <button type="button" onclick="togglePw('password',this)"
+                    style="position:absolute;right:14px;top:50%;transform:translateY(-50%);
+                           background:none;border:none;cursor:pointer;font-size:1.1rem;color:var(--text-muted);">
+              👁
+            </button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="login-email-btn">
+          🔐 Sign In
+        </button>
+      </form>
+      <p class="text-center mt-4" style="color:var(--text-secondary);font-size:.88rem;">
+        No account? <a href="{{ url_for('register') }}">Create one</a>
+      </p>
+    </div>
+
+    <!-- ── Phone Tab ── -->
+    <div class="tab-content" id="tab-phone">
+      <div class="form-group">
+        <label class="form-label" for="phone-input">Phone Number</label>
+        <input class="form-control" type="tel" id="phone-input"
+               placeholder="+1 234 567 8900" autocomplete="tel" />
+      </div>
+
+      <div id="phone-msg" class="phone-msg"></div>
+      <div id="dev-otp-box" class="dev-otp-box"></div>
+
+      <button id="send-otp-btn" class="btn btn-outline btn-full"
+              onclick="sendOtp()" style="margin-bottom:18px;" type="button">
+        📲 Send OTP
+      </button>
+
+      <!-- OTP digit boxes (hidden until OTP sent) -->
+      <div id="otp-section" style="display:none;">
+        <label class="form-label" style="text-align:center;display:block;margin-bottom:12px;">
+          Enter 6-digit OTP
+        </label>
+        <div class="otp-input-wrap" id="otp-boxes">
+          <input class="otp-digit" type="text" maxlength="1" inputmode="numeric" id="otp-0" />
+          <input class="otp-digit" type="text" maxlength="1" inputmode="numeric" id="otp-1" />
+          <input class="otp-digit" type="text" maxlength="1" inputmode="numeric" id="otp-2" />
+          <input class="otp-digit" type="text" maxlength="1" inputmode="numeric" id="otp-3" />
+          <input class="otp-digit" type="text" maxlength="1" inputmode="numeric" id="otp-4" />
+          <input class="otp-digit" type="text" maxlength="1" inputmode="numeric" id="otp-5" />
+        </div>
+        <button id="verify-otp-btn" class="btn btn-primary btn-full"
+                onclick="verifyOtp()" type="button">
+          ✅ Verify & Login
+        </button>
+      </div>
+
+      <p class="text-center mt-4" style="color:var(--text-secondary);font-size:.88rem;">
+        New user? Phone login auto-creates your account.
+      </p>
+    </div>
+
+    <!-- ── Google Tab ── -->
+    <div class="tab-content" id="tab-google">
+      <div style="text-align:center;padding:12px 0 24px;">
+        <div style="font-size:3rem;margin-bottom:12px;">🔵</div>
+        <p style="color:var(--text-secondary);font-size:.9rem;margin-bottom:24px;line-height:1.7;">
+          Sign in instantly using your Google account.
+          A new account is created automatically on first login.
+        </p>
+        <a href="{{ url_for('google_login') }}" class="btn btn-google btn-full" id="google-sign-btn">
+          <svg width="20" height="20" viewBox="0 0 48 48">
+            <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.2l6.7-6.7C35.8 2.6 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.8 6C12.3 13.4 17.6 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.7c-.6 3-2.3 5.5-4.9 7.2l7.7 6c4.5-4.1 7-10.3 7-17.2z"/>
+            <path fill="#FBBC05" d="M10.5 28.6A14.6 14.6 0 0 1 9.5 24c0-1.6.3-3.1.8-4.6l-7.8-6A23.9 23.9 0 0 0 0 24c0 3.9.9 7.5 2.5 10.8l8-6.2z"/>
+            <path fill="#34A853" d="M24 48c6.3 0 11.6-2.1 15.4-5.7l-7.7-6c-2.1 1.4-4.8 2.3-7.7 2.3-6.4 0-11.8-4.3-13.7-10.1l-8 6.2C6.2 42.5 14.5 48 24 48z"/>
+          </svg>
+          Sign in with Google
+        </a>
+        <p style="font-size:.78rem;color:var(--text-muted);margin-top:14px;">
+          Requires <code>GOOGLE_CLIENT_ID</code> env var to be configured.
+        </p>
+      </div>
+      <p class="text-center" style="color:var(--text-secondary);font-size:.88rem;">
+        No account? <a href="{{ url_for('register') }}">Create one</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script>
+function togglePw(id, btn) {
+  const inp = document.getElementById(id);
+  inp.type  = inp.type === 'password' ? 'text' : 'password';
+  btn.textContent = inp.type === 'password' ? '👁' : '🙈';
+}
+
+// OTP digit-box keyboard navigation
+const digits = document.querySelectorAll('.otp-digit');
+digits.forEach((d, i) => {
+  d.addEventListener('input', e => {
+    const v = e.target.value.replace(/\D/g,'');
+    e.target.value = v;
+    if (v && i < digits.length - 1) digits[i+1].focus();
+    // Auto-verify when last digit filled
+    if (i === digits.length - 1 && v) verifyOtp();
+  });
+  d.addEventListener('keydown', e => {
+    if (e.key === 'Backspace' && !d.value && i > 0) digits[i-1].focus();
+  });
+  d.addEventListener('paste', e => {
+    e.preventDefault();
+    const text = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g,'');
+    [...text.slice(0,6)].forEach((ch, j) => {
+      if (digits[j]) digits[j].value = ch;
+    });
+    if (text.length >= 6) verifyOtp();
+  });
+});
+
+function getOtpValue() {
+  return [...digits].map(d => d.value).join('');
+}
+
+// Auto-open tab from sessionStorage (set by register_choose)
+document.addEventListener('DOMContentLoaded', () => {
+  const tab = sessionStorage.getItem('openTab') || 'tab-email';
+  sessionStorage.removeItem('openTab');
+  switchTab(tab);
+});
+
+document.getElementById('email-login-form')?.addEventListener('submit', () => {
+  const btn = document.getElementById('login-email-btn');
+  btn.disabled = true; btn.textContent = 'Signing in…';
+});
+</script>
+</body>
+</html>
